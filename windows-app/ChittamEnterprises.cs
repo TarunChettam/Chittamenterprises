@@ -71,18 +71,18 @@ using Microsoft.Win32;
 [assembly: System.Reflection.AssemblyProduct("Vahikosha")]
 [assembly: System.Reflection.AssemblyCompany("Chittam Enterprises")]
 // keep in step with Program.DesktopVersion (build.ps1 checks)
-[assembly: System.Reflection.AssemblyVersion("3.11.0.0")]
-[assembly: System.Reflection.AssemblyFileVersion("3.11")]
+[assembly: System.Reflection.AssemblyVersion("3.12.0.0")]
+[assembly: System.Reflection.AssemblyFileVersion("3.12")]
 
 namespace ChittamEnterprises
 {
     static class Program
     {
-        public const string AppUrl = "https://tarun1203.github.io/Chittamenterprises/next/";
-        public const string ClassicUrl = "https://tarun1203.github.io/Chittamenterprises/";
+        public const string AppUrl = "https://tarunchettam.github.io/Chittamenterprises/next/";
+        public const string ClassicUrl = "https://tarunchettam.github.io/Chittamenterprises/";
         // where new versions of this program are published (desktop/ folder of the site)
-        public const string UpdateUrl = "https://tarun1203.github.io/Chittamenterprises/desktop/version.json";
-        public const string DesktopVersion = "3.11";
+        public const string UpdateUrl = "https://tarunchettam.github.io/Chittamenterprises/desktop/version.json";
+        public const string DesktopVersion = "3.12";
 
         [DllImport("user32.dll")] static extern bool SetProcessDpiAwarenessContext(IntPtr value);
         [DllImport("user32.dll")] static extern bool SetProcessDPIAware();
@@ -3084,7 +3084,7 @@ namespace ChittamEnterprises
         // messages from the app page: status, Sync now, settings, log
         void OnWebMessage(object sender, CoreWebView2WebMessageReceivedEventArgs e)
         {
-            if (!e.Source.StartsWith("https://tarun1203.github.io/", StringComparison.OrdinalIgnoreCase) &&
+            if (!e.Source.StartsWith("https://tarunchettam.github.io/", StringComparison.OrdinalIgnoreCase) &&
                 !e.Source.StartsWith("http://localhost:", StringComparison.OrdinalIgnoreCase)) return;
             string type = "";
             Dictionary<string, object> obj;
@@ -3340,7 +3340,7 @@ namespace ChittamEnterprises
 
         static bool IsAppUrl(string uri)
         {
-            return uri.StartsWith("https://tarun1203.github.io/", StringComparison.OrdinalIgnoreCase) ||
+            return uri.StartsWith("https://tarunchettam.github.io/", StringComparison.OrdinalIgnoreCase) ||
                 uri.StartsWith("blob:", StringComparison.OrdinalIgnoreCase) ||
                 uri.StartsWith("data:", StringComparison.OrdinalIgnoreCase) ||
                 uri.StartsWith("about:", StringComparison.OrdinalIgnoreCase);

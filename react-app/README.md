@@ -3,7 +3,7 @@
 The rebuild of the Chittam tool in React, Vite, Tailwind CSS 4 and Motion, with
 [Aceternity UI](https://ui.aceternity.com) components and 3D icons from
 [3dicons.co](https://3dicons.co) (CC0). It's published next to the current app at
-**https://tarun1203.github.io/Chittamenterprises/next/** and uses the same
+**https://tarunchettam.github.io/Chittamenterprises/next/** and uses the same
 Firebase data, so both apps can be used side by side until this one replaces
 the old one.
 

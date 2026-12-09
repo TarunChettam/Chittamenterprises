@@ -35,7 +35,7 @@ The Chittam app in its own window, with **Tally sync built in**.
 
 ## Install
 Download **ChittamEnterprisesSetup.exe** from
-`https://tarun1203.github.io/Chittamenterprises/desktop/ChittamEnterprisesSetup.exe`
+`https://tarunchettam.github.io/Chittamenterprises/desktop/ChittamEnterprisesSetup.exe`
 and run it. It installs for the current Windows user (no administrator
 needed) in `%LOCALAPPDATA%\Programs\Chittam Enterprises`, adds Start menu and
 Desktop shortcuts, can start with Windows, and appears in **Settings → Apps**

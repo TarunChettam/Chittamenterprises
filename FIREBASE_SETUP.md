@@ -23,9 +23,9 @@ Open https://console.firebase.google.com/project/chittam-enterprises/authenticat
    app (email + password).
 2. **Settings** tab → **User actions** → untick **Enable create (sign-up)**,
    so only the users you add can get in.
-3. **Settings** tab → **Authorized domains** → **Add domain** → `tarun1203.github.io`.
+3. **Settings** tab → **Authorized domains** → **Add domain** → `tarunchettam.github.io`.
 
-Then open https://tarun1203.github.io/Chittamenterprises/ and sign in.
+Then open https://tarunchettam.github.io/Chittamenterprises/ and sign in.
 
 ## Bring in your existing data
 Open the app on the device that has your customers and products and sign in.

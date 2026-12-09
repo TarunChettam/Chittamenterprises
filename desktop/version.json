@@ -1,10 +1,10 @@
 {
-    "version":  "3.11",
-    "published":  "2026-11-27 20:46",
+    "version":  "3.12",
+    "published":  "2026-12-09 11:24",
     "files":  [
                   {
                       "name":  "Chittam Enterprises.exe",
-                      "sha256":  "1a772d9a6be9d0309c76b9810995573f6195266cdefec870879670fa5f7d6c81"
+                      "sha256":  "6f02c264b9fcab6b22009a5fa63df5531d62e5f4cf379c50ac7de4d770f5fab6"
                   },
                   {
                       "name":  "Chittam Enterprises.exe.config",

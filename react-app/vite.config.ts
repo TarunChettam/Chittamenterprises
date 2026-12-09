@@ -5,7 +5,7 @@ import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 
 // The new app is published next to the current one, at
-// https://tarun1203.github.io/Chittamenterprises/next/ — the built files go
+// https://tarunchettam.github.io/Chittamenterprises/next/ — the built files go
 // to ../next (committed, like the rest of the site) until it replaces the old app.
 // version.json: what the running app compares itself with to offer a reload
 function versionFile() {
