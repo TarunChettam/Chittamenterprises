@@ -116,6 +116,18 @@ service cloud.firestore {
       allow create: if signedIn() && stampedBySelf() && sealed();
       allow update, delete: if false;
     }
+    // a phone asking the Tally PC for something only Tally has (an invoice), and the
+    // Tally PC's answer: added once, never changed or deleted (they are the log)
+    match /tallyRequests/{id} {
+      allow read: if signedIn();
+      allow create: if signedIn() && sealed() && stampedBySelf();
+      allow update, delete: if false;
+    }
+    match /tallyAnswers/{id} {
+      allow read: if signedIn();
+      allow create: if signedIn() && sealed() && stampedBySelf();
+      allow update, delete: if false;
+    }
     match /activity/{id} {
       allow read: if signedIn();
       allow create: if signedIn() && stampedBySelf() && sealed();
@@ -231,6 +243,20 @@ service cloud.firestore {
 
       // history: added to only, by the person themselves, encrypted
       match /activity/{id} {
+        allow read: if member(wid);
+        allow create: if member(wid) && role(wid) != 'ca' && sealedRecord() &&
+          request.resource.data.by in [request.auth.uid, request.auth.token.email];
+        allow update, delete: if false;
+      }
+
+      // asking the Tally PC (an invoice from a phone) and its answer: added once, never changed
+      match /tallyRequests/{id} {
+        allow read: if member(wid);
+        allow create: if member(wid) && role(wid) != 'ca' && sealedRecord() &&
+          request.resource.data.by in [request.auth.uid, request.auth.token.email];
+        allow update, delete: if false;
+      }
+      match /tallyAnswers/{id} {
         allow read: if member(wid);
         allow create: if member(wid) && role(wid) != 'ca' && sealedRecord() &&
           request.resource.data.by in [request.auth.uid, request.auth.token.email];

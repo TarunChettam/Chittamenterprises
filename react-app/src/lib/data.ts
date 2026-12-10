@@ -49,7 +49,12 @@ export interface Settings {
   ledgerCompanies?: string[];
   districts?: District[];     // for party codes
   routes?: Route[];
+  // per Tally company (key): what its invoice and ledger PDFs print, as on Tally's own prints
+  printDetails?: Record<string, PrintDetails>;
 }
+// name: the company name printed; letterhead: the lines under it (address, UDYAM, contact, e-mail);
+// bank: the account number (from bankList) printed on invoices; jurisdiction: e.g. Raichur
+export interface PrintDetails { name?: string; letterhead?: string; jurisdiction?: string; bank?: string; declaration?: string }
 export interface District { code: string; name: string }
 export interface Place { name: string; short: string }
 export interface Route { code: string; name: string; district: string; places: Place[] }

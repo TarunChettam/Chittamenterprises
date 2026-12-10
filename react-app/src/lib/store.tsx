@@ -5,6 +5,7 @@ import { onUser, signIn as relaySignIn, signOut, type User } from "./relay";
 import { isLocked, onCryptoChange, type CryptoConfig } from "./crypto";
 import { setParties } from "./parties";
 import { registerDevice } from "./devices";
+import { answerTallyRequests } from "./tallyask";
 import { isCustomerKind, isSupplierKind, listenCollection, listenCrypto, listenDoc, defaultSettings, type Customer, type Product, type Transport, type Settings, type Order, type ServiceJob, type Receipt, type BalanceSet } from "./data";
 
 interface Store {
@@ -60,6 +61,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       import("./demo").then((d) => {
         setUser(d.demoUser); setParties(d.demoCustomers); setCustomers(d.demoCustomers); setProducts(d.demoProducts); setTransports(d.demoTransports);
         setOrders(d.demoOrders); setServices(d.demoServices); setReceipts(d.demoReceipts); setBalances(d.demoBalances); setBalancesLoaded(true);
+        setSettings((x) => ({ ...x, bankList: [...x.bankList.filter((b) => b.accountNo !== d.demoBank.accountNo), d.demoBank], printDetails: d.demoPrintDetails }));
         setSettingsLoaded(true); setSynced(true); setAuthReady(true); setCryptoReady(true);
       });
       return;
@@ -97,6 +99,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         setBalances(map); setBalancesLoaded(true);
       }, fail),
       listenDoc<Settings>("settings", "main", (s) => { setSettings({ ...defaultSettings, ...(s || {}) }); setSettingsLoaded(true); }, fail),
+      // on the Tally PC: answer phones asking for an invoice from Tally
+      answerTallyRequests(),
     ];
     return () => unsubs.forEach((u) => u());
   }, [user, cryptoReady, locked]);

@@ -4,6 +4,16 @@ export interface Release { version: string; date: string; title: string; items: 
 
 export const RELEASES: Release[] = [
   {
+    version: "3.47", date: "2026-12-10", title: "Invoices and ledger statements printed like Tally", windows: "3.12",
+    items: [
+      "Sharing an invoice from a Ledger Statement now sends Tally's own invoice layout: the voucher type as the title (e.g. Haier Sales), your letterhead, the buyer with contact, the details grid with the e-Way Bill No., Rate (Incl. of Tax), tax and round off lines, the HSN tax table, Company's PAN, bank details and the jurisdiction line.",
+      "From a phone too: the phone asks the Tally PC (Windows app open, Tally running) for the full invoice and builds it. If the Tally PC doesn't answer, it asks before sending a short summary instead.",
+      "Ledger Statement PDF laid out like Tally's Ledger Account: Printed on, To / By with the other ledger in bold, Vch Type and Vch No. columns, the closing balance on the side that balances and equal totals. Pending bills and the balance summary stay.",
+      "Settings → Invoice & ledger PDFs: per Tally company, the name and lines printed at the top, the bank account, the declaration and the jurisdiction.",
+      "Fixed: saving Settings no longer drops routes, districts, the Ledger Statement companies or the duplicate marks.",
+    ],
+  },
+  {
     version: "3.46", date: "2026-11-27", title: "Dashboard: best sellers, best dealers, suppliers, low stock", windows: "3.11",
     items: [
       "Best-selling items: what was ordered most in the app in the last 90 days.",

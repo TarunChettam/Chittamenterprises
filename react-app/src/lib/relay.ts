@@ -7,7 +7,7 @@
 // See docs/design-multi-customer-sync.md, work package 1. This version does
 // exactly what the app did before: same collections, same fields.
 import {
-  addDoc, collection, doc, getDocs, limit, onSnapshot, orderBy, query, runTransaction, serverTimestamp, setDoc, writeBatch,
+  addDoc, collection, doc, getDocs, limit, onSnapshot, orderBy, query, runTransaction, serverTimestamp, setDoc, Timestamp as FsTimestamp, where, writeBatch,
   type DocumentData, type DocumentReference, type Timestamp,
 } from "firebase/firestore";
 import { onAuthStateChanged, signInWithEmailAndPassword, signOut as fbSignOut, type User } from "firebase/auth";
@@ -46,6 +46,12 @@ export function listenOne(name: string, id: string, cb: (data: DocumentData | nu
   return onSnapshot(ref(name, id), (d) => cb(d.exists() ? d.data() : null), onError);
 }
 
+// records added to a collection from a time on (by a time field), live, each one once
+export function listenAdded(name: string, field: string, since: Date, cb: (d: Doc) => void, onError?: (e: Error) => void): Unsub {
+  return onSnapshot(query(coll(name), where(field, ">=", FsTimestamp.fromDate(since))),
+    (snap) => snap.docChanges().forEach((c) => { if (c.type === "added") cb({ id: c.doc.id, data: c.doc.data() }); }), onError);
+}
+
 // every record of a collection, once
 export async function readAll(name: string): Promise<Doc[]> {
   const snap = await getDocs(coll(name));
@@ -63,6 +69,9 @@ export async function readLatest(name: string, field: string, count: number): Pr
 export async function write(name: string, id: string, data: DocumentData, opts: { merge?: boolean } = {}) {
   await setDoc(ref(name, id), data, { merge: !!opts.merge });
 }
+
+// a new record id, before anything is written
+export const newId = (name: string) => doc(coll(name)).id;
 
 // a new record with a new id; returns the id
 export async function add(name: string, data: DocumentData) {

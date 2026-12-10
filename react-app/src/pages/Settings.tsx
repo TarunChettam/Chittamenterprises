@@ -3,9 +3,9 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { IconDeviceFloppy, IconDownload, IconPlus, IconStar, IconStarFilled, IconUpload, IconX } from "@tabler/icons-react";
 import { Button, Card, Dialog, Field, PageHeader, useToast } from "@/components/kit";
-import { RowRemove, Text } from "@/components/forms";
+import { RowRemove, Select, Text } from "@/components/forms";
 import { useStore } from "@/lib/store";
-import { logEvent, normalizeName, saveBalances, saveRecords, saveSettings, turnOnEncryption, type Settings as S } from "@/lib/data";
+import { logEvent, normalizeName, saveBalances, saveRecords, saveSettings, turnOnEncryption, type PrintDetails, type Settings as S } from "@/lib/data";
 import { parseTallyBalances } from "@/lib/tally";
 import { decodeFileText, todayISO } from "@/lib/format";
 import { msgDate } from "@/lib/messages";
@@ -17,6 +17,17 @@ import { partyKey } from "@/lib/parties";
 
 type Upi = S["upiList"][number];
 type Bank = S["bankList"][number];
+
+// per-company print details, trimmed, empty ones left out
+function cleanPrint(p: S["printDetails"]) {
+  const out: Record<string, PrintDetails> = {};
+  for (const [k, v] of Object.entries(p || {})) {
+    const c: PrintDetails = {};
+    for (const f of ["name", "letterhead", "jurisdiction", "bank", "declaration"] as const) { const t = (v?.[f] || "").trim(); if (t) c[f] = t; }
+    if (Object.keys(c).length) out[k] = c;
+  }
+  return Object.keys(out).length ? out : undefined;
+}
 
 function Section({ title, subtitle, children, action }: { title: string; subtitle?: string; children: React.ReactNode; action?: React.ReactNode }) {
   return (
@@ -129,19 +140,23 @@ export function Settings() {
   // reload the form when the saved settings arrive / change on another device
   useEffect(() => { setF(settings); }, [settings]);
 
+  const setPrint = (key: string, p: Partial<PrintDetails>) => setF((x) => ({ ...x, printDetails: { ...x.printDetails, [key]: { ...x.printDetails?.[key], ...p } } }));
   const setUpi = (i: number, p: Partial<Upi>) => setF((x) => ({ ...x, upiList: x.upiList.map((u, j) => (j === i ? { ...u, ...p } : u)) }));
   const setBank = (i: number, p: Partial<Bank>) => setF((x) => ({ ...x, bankList: x.bankList.map((b, j) => (j === i ? { ...b, ...p } : b)) }));
   const upiRows = f.upiList.length ? f.upiList : [{ upiId: "", payeeName: "" }];
   const bankRows = f.bankList.length ? f.bankList : [{ label: "", accountNo: "", ifsc: "", bankBranch: "" }];
 
   async function save() {
+    // everything else in settings (routes, ledger companies, duplicate marks…) is kept as saved
     const next: S = {
+      ...settings,
       businessName: f.businessName.trim() || "Chittam Enterprises",
       address: f.address.trim(),
       upiList: upiRows.filter((u) => u.upiId.trim()).map((u) => ({ upiId: u.upiId.trim(), payeeName: (u.payeeName || "").trim(), isDefault: !!u.isDefault })),
       bankList: bankRows.filter((b) => b.accountNo.trim() || (b.ifsc || "").trim() || (b.bankBranch || "").trim())
         .map((b) => ({ label: (b.label || "").trim(), accountNo: b.accountNo.trim(), ifsc: (b.ifsc || "").trim(), bankBranch: (b.bankBranch || "").trim(), isDefault: !!b.isDefault })),
       paymentModes: f.paymentModes,
+      printDetails: cleanPrint(f.printDetails),
     };
     try { await saveSettings(next, settingsLoaded ? settings : null); toast("Settings saved."); }
     catch (e) { toast("Could not save: " + (e as Error).message); }
@@ -250,6 +265,28 @@ export function Settings() {
                     <Text placeholder="IFSC" value={b.ifsc || ""} onChange={(e) => upd({ ifsc: e.target.value })} />
                   </div>
                   <Text placeholder="Bank name & branch, e.g. Indian Bank, Vasavi Nagar Branch, Raichur" value={b.bankBranch || ""} onChange={(e) => upd({ bankBranch: e.target.value })} />
+                </div>
+              );
+            })}
+          </Section>
+
+          <Section title="Invoice & ledger PDFs" subtitle="What each Tally company's invoices and ledger statements print at the top and bottom, as on Tally's own prints.">
+            {companies.map((c) => {
+              const p = f.printDetails?.[c.key] || {};
+              return (
+                <div key={c.key} className="space-y-2 rounded-xl border border-neutral-200 p-3">
+                  <div className="text-sm font-semibold">{c.icon} {c.label}</div>
+                  <Field label="Name printed" hint="As on the Tally print, e.g. Chittam Enterprises - (from 1-Apr-25)"><Text value={p.name || ""} onChange={(e) => setPrint(c.key, { name: e.target.value })} placeholder={c.tallyCompany || c.label} /></Field>
+                  <Field label="Lines under the name" hint="One per line: address, UDYAM, Contact, E-Mail. GSTIN and state come from Tally.">
+                    <textarea className="field-input min-h-24" value={p.letterhead || ""} onChange={(e) => setPrint(c.key, { letterhead: e.target.value })} placeholder={"#shop no …, Raichur - 584101 / UDYAM : … / Contact : +91-… / E-Mail : … (one per line)"} />
+                  </Field>
+                  <div className="grid gap-2 sm:grid-cols-2">
+                    <Field label="Bank on invoices"><Select value={p.bank || ""} onChange={(v) => setPrint(c.key, { bank: v })} options={[{ value: "", label: "None" }, ...bankRows.filter((b) => b.accountNo.trim()).map((b) => ({ value: b.accountNo.trim(), label: (b.label || "Bank") + " - " + b.accountNo.trim() }))]} /></Field>
+                    <Field label="Jurisdiction" hint="SUBJECT TO … JURISDICTION"><Text value={p.jurisdiction || ""} onChange={(e) => setPrint(c.key, { jurisdiction: e.target.value })} placeholder="e.g. Raichur" /></Field>
+                  </div>
+                  <Field label="Declaration" hint="Leave empty for Tally's standard declaration">
+                    <textarea className="field-input min-h-16" value={p.declaration || ""} onChange={(e) => setPrint(c.key, { declaration: e.target.value })} />
+                  </Field>
                 </div>
               );
             })}

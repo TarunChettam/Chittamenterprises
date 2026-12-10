@@ -51,7 +51,8 @@ export function desktopRequest<T>(msg: Record<string, unknown>, replyType: strin
   return new Promise((ok, fail) => {
     const wv = webview();
     if (!wv) { fail(new Error("Not in the Windows app.")); return; }
-    const on = (e: { data: unknown }) => { const d = e.data as { type?: string }; if (d?.type === replyType) { done(); ok(d as T); } };
+    // with a reqId, only the reply to this request (two can be waiting at once)
+    const on = (e: { data: unknown }) => { const d = e.data as { type?: string; reqId?: string }; if (d?.type === replyType && (!msg.reqId || !d.reqId || d.reqId === msg.reqId)) { done(); ok(d as T); } };
     const timer = setTimeout(() => { done(); fail(new Error("The Windows app didn't answer — update it (Tally Match → Sync).")); }, timeoutMs);
     const done = () => { clearTimeout(timer); wv.removeEventListener("message", on); };
     wv.addEventListener("message", on);

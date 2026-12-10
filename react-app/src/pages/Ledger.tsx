@@ -18,6 +18,7 @@ import { printHtml } from "./PickList";
 import { safeFileName, sharePdf } from "@/lib/pdf";
 import { billsOf, billsOfLedger, useTallyBills } from "@/lib/tallydata";
 import { billAge } from "@/lib/ledger";
+import { inDesktopApp } from "@/lib/desktop";
 import { fetchVoucher, summaryVoucher, tallyLedgerPdf, voucherPdf, voucherTitle } from "@/lib/tallypdf";
 import type { LedgerRow as Row } from "@/lib/ledger";
 import { companyIcon, useCompanies } from "@/lib/companies";
@@ -110,10 +111,14 @@ export function Ledger() {
     setVbusy(k);
     try {
       let v = null;
+      if (!inDesktopApp()) toast("Asking the Tally PC for this voucher…");
       try { v = await fetchVoucher(account, r.id || "", r.d); }
-      catch (e) { toast("Couldn't read the voucher from Tally (" + (e as Error).message + ") — sending the summary."); }
+      catch (e) {
+        // never send the one-line summary as if it were the invoice without asking
+        if (!window.confirm("Couldn't get this voucher from Tally:\n" + (e as Error).message + "\n\nSend a short summary instead (not the Tally invoice)?")) return;
+      }
       const detail = v || summaryVoucher(r.v);
-      const blob = await voucherPdf(settings, detail);
+      const blob = await voucherPdf(settings, detail, { account, contact: customer.mobile });
       const res = await sharePdf(blob, safeFileName(voucherTitle(detail) + " " + (detail.number || "") + " " + customer.name) + ".pdf",
         { mobile: customer.mobile, kind: "Vouchers", text: voucherTitle(detail) + " " + (detail.number || "") + " – " + biz });
       if (res.message) toast(res.message);
@@ -248,7 +253,7 @@ export function Ledger() {
           {parts.length > 0 && (
             <Card className="space-y-3 border-2 border-brand-200 bg-brand-50/40">
               {parts.length > 1 && parts.map((p) => (
-                <div key={"t" + p.account} className="flex items-center justify-between text-sm">
+                <div key={"t" + p.id} className="flex items-center justify-between text-sm">
                   <span className="font-semibold">{p.label} · closing balance</span>
                   <span className="font-bold tabular-nums">{drcr(p.closing)}</span>
                 </div>

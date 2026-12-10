@@ -154,3 +154,23 @@ export const demoDevices = (me: string): import("./devices").Device[] => [
   { id: "dev_c", label: "Windows PC · Edge", app: "Windows app (new)", version: "3.43", email: "tally-sync@example.com", firstSeen: "", lastSeen: ago(10 * 60e3) },
   { id: "dev_d", label: "Android phone · Chrome", app: "Browser (old)", version: "3.2", email: "demo@example.com", firstSeen: "", lastSeen: ago(5 * 86400e3), revokedAt: ago(4 * 86400e3), revokedBy: "demo@example.com" },
 ];
+
+// print details and one full invoice, to check the Tally-style PDFs (made-up party and numbers)
+export const demoPrintDetails = {
+  business: { name: "Demo Traders - (from 1-Apr-26)", letterhead: "#12, Market Road, Demo Nagar - 500001\nUDYAM : UDYAM-XX-00-0000000 (Micro)\nContact : +91-9000000000\nE-Mail : demo@example.com", jurisdiction: "Demo City", bank: "000111222333" },
+};
+export const demoBank = { label: "Bank A/C - Demo Bank", accountNo: "000111222333", ifsc: "DEMO0000001", bankBranch: "Main Branch" };
+export const demoVoucherDetail = (id: string) => ({
+  type: "Haier Sales", number: "2026-27/HR/" + (id.length % 90 + 10), date: new Date().toISOString().slice(0, 10), party: "Sample Electronics - Town",
+  buyer: "Sample Electronics - Town", address: ["Near Bus Stand, Town-500002,"], gstin: "29AAAAA0000A1Z5", state: "Karnataka", placeOfSupply: "Karnataka",
+  cmpGstin: "29BBBBB1111B1Z8", cmpState: "Karnataka", terms: "7 Days", dispatchDoc: "05/03-02", dispatchedThrough: "Self", destination: "Town", ewayBill: "",
+  items: [
+    { name: "Haier - SWH - Vaccum Tubes - HR5818Z", hsn: "84191920", qty: 10, unit: "Pcs", rate: 361.9, per: "Pcs", amount: 3619, gst: 5 },
+    { name: "Haier - Fan Regulator", desc: ["Ivory, 5 step"], hsn: "85365090", qty: 2, unit: "Pcs", rate: 250, per: "Pcs", amount: 500, gst: 5 },
+  ],
+  ledgers: [
+    { name: "Sample Electronics - Town", amount: -4325, party: true },
+    { name: "Sales - Haier", amount: 4119, itemLedger: true },
+    { name: "OUTPUT CGST", amount: 102.98 }, { name: "OUTPUT SGST", amount: 102.98 }, { name: "Round Off", amount: 0.04 },
+  ],
+});
