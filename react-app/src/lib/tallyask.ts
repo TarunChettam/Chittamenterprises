@@ -44,19 +44,20 @@ async function handle(ask: TallyAsk): Promise<Answer> {
   throw new Error("Unknown request");
 }
 
-// the Tally PC's side (only in the Windows app): answer requests made from now on,
-// one at a time; requests older than two minutes are left alone (nobody is waiting)
+// the Tally PC's side (only in the Windows app): answer requests made after it started
+// listening, one at a time. It doesn't trust this PC's clock to the minute: only
+// requests already there at the start, or far older than anyone would wait, are left alone.
 export function answerTallyRequests(): () => void {
   if (!inDesktopApp()) return () => {};
   const seen = new Set<string>();
   let queue = Promise.resolve();
-  return relay.listenAdded("tallyRequests", "at", new Date(Date.now() - 60000), (d) => {
-    if (seen.has(d.id)) return;
+  return relay.listenAdded("tallyRequests", "at", new Date(Date.now() - 600000), (d, first) => {
+    if (first || seen.has(d.id)) return;
     seen.add(d.id);
     queue = queue.then(async () => {
       try {
         const at = (d.data.at as { toMillis?: () => number } | null)?.toMillis?.() ?? 0;
-        if (!at || Date.now() - at > 120000) return;
+        if (at && Math.abs(Date.now() - at) > 600000) return;
         const ask = await openDoc<TallyAsk>(d.data, "tallyRequests/" + d.id);
         const a = await handle(ask);
         const user = currentUser();

@@ -7,6 +7,7 @@ import type { LedgerPart } from "./ledger";
 import { amountInWords, lib, plain, type Doc } from "./pdf";
 import { desktopRequest, inDesktopApp } from "./desktop";
 import { askTallyPc } from "./tallyask";
+import { todayISO } from "./format";
 
 export interface VoucherItem { name: string; desc?: string[]; hsn?: string; qty: number; unit?: string; rate: number; per?: string; discount?: number; amount: number; gst?: number }
 export interface VoucherLedger { name: string; amount: number; party?: boolean; itemLedger?: boolean; bills?: { name: string; type: string; amount: number }[]; bank?: { type: string; number: string; date: string; bank: string }[] }
@@ -41,13 +42,13 @@ const panOf = (gstin?: string) => (gstin && gstin.length === 15 ? gstin.slice(2,
 const pct = (r: number) => (Number.isInteger(r) ? r + "%" : r.toFixed(2) + "%");
 
 export const isInvoice = (v: VoucherDetail) => v.items.length > 0;
-// Tally titles an invoice with its voucher type ("Haier Sales", "Sales Invoice"); plain "Sales" prints "Tax Invoice"
+// Tally titles an invoice with its voucher type ("Haier Sales"); plain "Sales" prints "Sales Invoice"
 export const voucherTitle = (v: VoucherDetail) => {
   if (isInvoice(v)) {
     const t = plain(v.type || "").trim();
-    if (t && !/^(sales|purchase)$/i.test(t)) return t;
-    if (/purchase/i.test(t)) return "Purchase Voucher";
-    return v.cmpGstin ? "Tax Invoice" : "Invoice";
+    if (/^sales$/i.test(t)) return "Sales Invoice";
+    if (/^purchase$/i.test(t)) return "Purchase Voucher";
+    return t || (v.cmpGstin ? "Tax Invoice" : "Invoice");
   }
   if (/receipt/i.test(v.type)) return "Receipt Voucher";
   if (/payment/i.test(v.type)) return "Payment Voucher";
@@ -102,7 +103,7 @@ function cell(doc: Doc, b: Box, label: string, value: string, right?: [string, s
   text(doc, label, b.x + 1.2, b.y + 3.2, { size: 7 });
   if (value) text(doc, value, b.x + 1.2, b.y + 6.9, { bold: true, size: 8, maxW: right ? b.w / 2 - 2 : b.w - 2.4 });
   // e-Way Bill No. shares the Invoice No. cell, as on Tally's print
-  if (right) { text(doc, right[0], b.x + b.w / 2, b.y + 3.2, { size: 7 }); text(doc, right[1], b.x + b.w / 2, b.y + 6.9, { bold: true, size: 8 }); }
+  if (right) { text(doc, right[0], b.x + b.w / 2, b.y + 3.2, { size: 7 }); if (right[1]) text(doc, right[1], b.x + b.w / 2, b.y + 6.9, { bold: true, size: 8 }); }
 }
 
 // "Label : value" lines with the values lined up, as in Tally's party block
@@ -178,7 +179,7 @@ export async function invoicePdf(s: Settings, v: VoucherDetail, o: PrintOpts = {
   // right: the details grid, then Terms of Delivery to the bottom
   const gh = 9.2;
   const grid: [string, string, [string, string]?][] = [
-    [/credit|debit/i.test(v.type) ? "Note No." : "Invoice No.", v.number, v.ewayBill ? ["e-Way Bill No.", v.ewayBill] : undefined], ["Dated", tdate(v.date)],
+    [/credit|debit/i.test(v.type) ? "Note No." : "Invoice No.", v.number, /credit|debit/i.test(v.type) ? undefined : ["e-Way Bill No.", v.ewayBill || ""]], ["Dated", tdate(v.date)],
     ["Delivery Note", ""], ["Mode/Terms of Payment", v.terms || ""],
     ["Reference No. & Date.", [v.reference, tdate(v.referenceDate)].filter(Boolean).join(" dt. ")], ["Other References", ""],
     ["Buyer's Order No.", v.orderRef || ""], ["Dated", ""],
@@ -392,7 +393,7 @@ export async function tallyLedgerPdf(s: Settings, customer: { name: string; mobi
   opts: { bills?: Partial<Record<string, PendingBill[]>> } = {}) {
   const { jsPDF, autoTable } = await lib();
   const now = new Date();
-  const printed = "Printed on " + tdate(now.toISOString().slice(0, 10)) + " at " + now.toTimeString().slice(0, 5);
+  const printed = "Printed on " + tdate(todayISO()) + " at " + now.toTimeString().slice(0, 5);
   const draw = (split: boolean) => {
     const doc = new jsPDF({ unit: "mm", format: "a4" }) as Doc;
     const W = doc.internal.pageSize.getWidth(), H = doc.internal.pageSize.getHeight(), L = 12, R = W - 12;

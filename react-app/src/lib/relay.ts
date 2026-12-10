@@ -46,10 +46,14 @@ export function listenOne(name: string, id: string, cb: (data: DocumentData | nu
   return onSnapshot(ref(name, id), (d) => cb(d.exists() ? d.data() : null), onError);
 }
 
-// records added to a collection from a time on (by a time field), live, each one once
-export function listenAdded(name: string, field: string, since: Date, cb: (d: Doc) => void, onError?: (e: Error) => void): Unsub {
-  return onSnapshot(query(coll(name), where(field, ">=", FsTimestamp.fromDate(since))),
-    (snap) => snap.docChanges().forEach((c) => { if (c.type === "added") cb({ id: c.doc.id, data: c.doc.data() }); }), onError);
+// records added to a collection from a time on (by a time field), live, each one once;
+// first: it was already there when listening started
+export function listenAdded(name: string, field: string, since: Date, cb: (d: Doc, first: boolean) => void, onError?: (e: Error) => void): Unsub {
+  let first = true;
+  return onSnapshot(query(coll(name), where(field, ">=", FsTimestamp.fromDate(since))), (snap) => {
+    snap.docChanges().forEach((c) => { if (c.type === "added") cb({ id: c.doc.id, data: c.doc.data() }, first); });
+    first = false;
+  }, onError);
 }
 
 // every record of a collection, once
